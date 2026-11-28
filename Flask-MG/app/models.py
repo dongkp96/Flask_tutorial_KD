@@ -1,7 +1,7 @@
 from typing import Optional
 import sqlalchemy as sa
 #includes general purpose DB functions/classes 
-import sqlaclehmy.orm as so
+import sqlalchemy.orm as so
 #provides the support for using models
 from app import db
 #brings the SQLalchemy DB object created in __init__.py

@@ -4,16 +4,18 @@ This file serves as the routes file containing the view functions for the applic
 
 from app import app
 #imports the app variable containing the Flask instance from __init__.py
-from flask import render_template, redirect, url_for
+from flask import render_template, redirect, url_for, request
 from app.forms import LoginForm
-from flask_login import current_user, login_user, logout_user
+from flask_login import current_user, login_user, logout_user, login_required
 from app import db 
 from app.models import User
 import sqlalchemy as sa
+from urllib.parse import urlsplit
 
 
 @app.route("/")
 @app.route("/index")
+@login_required
 def home():
     return render_template("index.html")
 
@@ -35,6 +37,10 @@ def login():
         #checks if the password is valid and matches 
         login_user(user, remember=form.remember_me.data)
         #logs the user in and sets the current_user variable to that user
+        next_page = request.args.get('next')
+        #obtains the next string query by taking the request variable and get its args
+        if not next_page or urlsplit(next_page).netloc != '':
+            next_page = url_for('index')
         return(redirect(url_for('index')))
     return render_template("login.html", title = "log in", form = form)
 

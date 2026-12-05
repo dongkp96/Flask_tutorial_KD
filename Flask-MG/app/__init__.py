@@ -18,6 +18,7 @@ migrate = Migrate(app, db)
 #Creates objects representing the database and the database migration engine
 
 login = LoginManager(app)
+login.login_view = 'login'
 
 from app import routes, models
 #route imported at the bottom to avoid circular imports related to Flask applications

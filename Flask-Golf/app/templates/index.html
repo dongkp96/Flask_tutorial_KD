@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Read Me:</h2>
+<p>
+    My Golf Tracker is an experimental project that is used as practice
+    to understand Full-stack projects using Flask as the backend and SQLite
+    as the DB. The project is to allow for features including logging in,
+    creating users/golfers, adding courses that the user has been to, and others
+    that may be expanded such as: clubs owned, weather related to the course area,
+    etc
+</p>
+<a href="{{url_for('login')}}">Sign in</a>
+<a href="{{url_for('registration')}}">Create Profile</a>
+{% endblock%}

@@ -7,12 +7,32 @@ from app import db
 #brings the SQLalchemy DB object created in __init__.py
 from datetime import datetime, timezone
 #allows for datetime and timezone from datetime module
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import UserMixin
+from app import login
+#imports the LoginManager object from __init__.py
 
-class User(db.Model):
+@login.user_loader
+def load_user(id):
+    """
+    decorator for the manager object to help load a user
+    (str) id argument = needs to be typecasted into int to be used
+    with db
+    """
+    return db.session.get(User, int(id))
+
+
+class User(UserMixin, db.Model):
     """
     User class to represent user stored in the DB
     Inherits from db.Model = serves as base class for all models in Flask-SQLAlchemy
     """
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
 
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)

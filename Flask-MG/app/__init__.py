@@ -5,6 +5,8 @@ from config import Config
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 
+from flask_login import LoginManager
+
 app = Flask(__name__)
 #defines instance of the Flask class from Flask
 #Since defined here, it is a member of the app package
@@ -15,6 +17,7 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 #Creates objects representing the database and the database migration engine
 
+login = LoginManager(app)
 
 from app import routes, models
 #route imported at the bottom to avoid circular imports related to Flask applications

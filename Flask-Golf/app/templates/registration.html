@@ -11,6 +11,14 @@
     {% for error in form.username.errors %}
         <span style="color:orangered">{{error}}</span>
     {% endfor%}
+    <p>{{form.first_name.label}}<br>{{form.first_name(size=32)}}</p>
+    {% for error in form.first_name.errors %}
+        <span style="color:orangered">{{error}}</span>
+    {% endfor%}
+    <p>{{form.last_name.label}}<br>{{form.last_name(size=32)}}</p>
+    {% for error in form.last_name.errors %}
+        <span style="color:orangered">{{error}}</span>
+    {% endfor%}
     <p>{{form.password.label}}<br>{{form.password(size=32)}}</p>
     {% for error in form.password.errors %}
         <span style="color:orangered">{{error}}</span>

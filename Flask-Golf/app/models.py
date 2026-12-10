@@ -9,8 +9,20 @@ import sqlalchemy.orm as so
 #provides support for using models
 from app import db
 #imports DB from app __init__.py
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import UserMixin
+from app import login
 
-class User(db.Model):
+@login.user_loader
+def load_user(id):
+    """
+    User loader function used by Flask-Login to keep track of who is logged in
+    id = string parameter and is turned into an int
+    """
+    return db.session.get(User, int(id))
+
+
+class User(UserMixin, db.Model):
     """
     So.mapped generic type = defines the type of data of the column
     So.mapped_column, assigned to each column to provide additional configuration
@@ -23,6 +35,12 @@ class User(db.Model):
     first_name: so.Mapped[str] = so.mapped_column(sa.String(64))
     last_name: so.Mapped[str]= so.mapped_column(sa.String(64))
     password_hash: so.Mapped[str] = so.mapped_column(sa.String(256))
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
 
 
 def __repr__(self):

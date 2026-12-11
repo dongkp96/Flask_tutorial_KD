@@ -31,6 +31,7 @@ class User(UserMixin, db.Model):
     #sets ID as primary key
     username: so.Mapped[str] = so.mapped_column(sa.String(64), index=True,
                                                 unique=True)
+    email: so.Mapped[str] = so.mapped_column(sa.String(120), index=True, unique= True)
     #Sets usernames to be unique and also indexing for faster speeds in DB
     first_name: so.Mapped[str] = so.mapped_column(sa.String(64))
     last_name: so.Mapped[str]= so.mapped_column(sa.String(64))

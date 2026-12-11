@@ -1,6 +1,6 @@
 from app import app
 #imports the app object variable from __init__py
-from flask import render_template, redirect, url_for, request
+from flask import render_template, redirect, url_for, request, flash
 from app.forms import LoginForm, RegistrationForm
 from app import db
 from app.models import User
@@ -16,7 +16,7 @@ def home():
 @app.route('/login', methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('dashboard', username = current_user.username))
         #Checks if user is logged in and if they are then they are not allowed to go to login page
         #current_user is variable from flask-login that obtains the user object of the client of the current request
     form = LoginForm()
@@ -31,25 +31,34 @@ def login():
         login_user(user, remember=form.remember_me.data)
         #function that registers the user as logged in = sets current_user variable to this user
         next_page = request.args.get('next')
-        if not next_page or url.split(next_page).netloc != '':
-            next_page = url_for('dashboard')
+        if not next_page or urlsplit(next_page).netloc != '':
+            next_page = url_for('dashboard', username =user.username)
         return redirect(next_page)
     return render_template("login.html", title='Golfer Sign in', form=form)
 
 @app.route("/logout")
 def logout():
     logout_user()
-    return redirect(url_for("index"))
+    return redirect(url_for("home"))
 
 
 @app.route("/registration", methods=["GET", "POST"])
 def registration():
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
     form = RegistrationForm()
     if form.validate_on_submit():
-        return redirect(url_for("login"))
+        user = User(username = form.username.data, email = form.email.data, first_name = form.first_name.data, last_name = form.last_name.data)
+        user.set_password(form.password.data)
+        db.session.add(user)
+        db.session.commit()
+        flash("Congrats, you have created a my golf tracker profile")
+        return redirect(url_for('login'))
     return render_template("registration.html", title="Golfer Registration", form=form)
 
-@app.route('/dashboard')
+@app.route('/dashboard/<username>')
 @login_required
-def dashboard():
-    return "dashboard holder"
+def dashboard(username):
+    user = db.first_or_404(sa.select(User).where(User.username == username))
+
+    return render_template("dashboard.html", user=user)

@@ -1,17 +1,18 @@
 from flask_wtf import FlaskForm
 #imports flask form class base from flask_wtf to extend for LoginForm class
 
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
+from wtforms import StringField, PasswordField, BooleanField, SubmitField, TextAreaField
 """
 Imports the classes that represents the field types for the form. 
 This is done because Flask-WTF does not provide customized field types
 """
 
-from wtforms.validators import DataRequired, Email, ValidationError, EqualTo
+from wtforms.validators import DataRequired, Email, ValidationError, EqualTo, Length
 #imports validator for datarequired = ensures field is not empty
 
 from app import db
 from app.models import User
+import sqlalchemy as sa
 
 
 class LoginForm(FlaskForm):
@@ -39,4 +40,9 @@ class RegistrationForm(FlaskForm):
             User.email == email.data))
         if user is not None:
             raise ValidationError('Please use a different email address.')
+
+class EditProfileForm(FlaskForm):
+    username = StringField("Username", validators=[DataRequired()])
+    about_me = TextAreaField("About me", validators=[Length(min=0, max=140)])
+    submit = SubmitField("Submit")
     

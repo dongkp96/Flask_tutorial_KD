@@ -1,9 +1,9 @@
 from app import app
 #imports the app object variable from __init__py
 from flask import render_template, redirect, url_for, request, flash
-from app.forms import LoginForm, RegistrationForm, EditProfileForm
+from app.forms import LoginForm, RegistrationForm, EditProfileForm, AddCourseForm
 from app import db
-from app.models import User
+from app.models import User, Course
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from urllib.parse import urlsplit
@@ -80,3 +80,17 @@ def edit_profile():
         form.last_name.data = current_user.last_name
         form.email.data = current_user.email
     return render_template('edit_profile.html', title='Edit Profile', form=form)
+
+@app.route("/add_course")
+@login_required
+def add_course():
+    form = AddCourseForm()
+    if form.validate_on_submit():
+        course = Course(name = form.name.data, street = form.street.data, city = form.city.data,
+                        state_province = form.state_province.data, country = form.country.data,
+                         holes = form.holes.data, green_fee = form.green_fee.data )
+        db.session.add(course)
+        db.session.commit()
+        flash("Congrats, you've added a course successfully")
+        redirect(url_for('dashboard', username = current_user.username))
+    return render_template("add_course.html", form = form)

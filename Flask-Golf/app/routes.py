@@ -1,7 +1,7 @@
 from app import app
 #imports the app object variable from __init__py
 from flask import render_template, redirect, url_for, request, flash
-from app.forms import LoginForm, RegistrationForm
+from app.forms import LoginForm, RegistrationForm, EditProfileForm
 from app import db
 from app.models import User
 from flask_login import current_user, login_user, logout_user, login_required
@@ -45,7 +45,7 @@ def logout():
 @app.route("/registration", methods=["GET", "POST"])
 def registration():
     if current_user.is_authenticated:
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('dashboard', username = current_user.username))
     form = RegistrationForm()
     if form.validate_on_submit():
         user = User(username = form.username.data, email = form.email.data, first_name = form.first_name.data, last_name = form.last_name.data)
@@ -62,3 +62,21 @@ def dashboard(username):
     user = db.first_or_404(sa.select(User).where(User.username == username))
 
     return render_template("dashboard.html", user=user)
+
+@app.route("/edit_profile")
+@login_required
+def edit_profile():
+    form = EditProfileForm(current_user.username, current_user.email)
+    if form.validate_on_submit():
+        current_user.username = form.username.data
+        current_user.first_name = form.first_name.data
+        current_user.last_name = form.last_name.data
+        current_user.email = form.email.data
+        db.session.commit()
+        return redirect(url_for('edit_profile'))
+    elif request.method == 'GET':
+        form.username.data = current_user.username
+        form.first_name.data = current_user.first_name
+        form.last_name.data = current_user.last_name
+        form.email.data = current_user.email
+    return render_template('edit_profile.html', title='Edit Profile', form=form)

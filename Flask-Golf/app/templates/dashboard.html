@@ -4,5 +4,6 @@
     <h1>Hi {{user.username}}</h1>
     <p>Your email is {{user.email}}</p>
     <p>You can log out <a href="{{url_for('logout')}}">here</a></p>
+    <p>You can edit your profile <a href="{{url_for('edit_profile')}}">here</a></p>
 
 {% endblock %}

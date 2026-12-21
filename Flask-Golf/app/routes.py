@@ -1,7 +1,7 @@
 from app import app
 #imports the app object variable from __init__py
 from flask import render_template, redirect, url_for, request, flash
-from app.forms import LoginForm, RegistrationForm, EditProfileForm, AddCourseForm
+from app.forms import LoginForm, RegistrationForm, EditProfileForm, AddCourseForm, CourseSearchForm
 from app import db
 from app.models import User, Course
 from flask_login import current_user, login_user, logout_user, login_required
@@ -81,7 +81,7 @@ def edit_profile():
         form.email.data = current_user.email
     return render_template('edit_profile.html', title='Edit Profile', form=form)
 
-@app.route("/add_course")
+@app.route("/add_course", methods=['GET', 'POST'])
 @login_required
 def add_course():
     form = AddCourseForm()
@@ -94,3 +94,26 @@ def add_course():
         flash("Congrats, you've added a course successfully")
         redirect(url_for('dashboard', username = current_user.username))
     return render_template("add_course.html", form = form)
+
+
+
+@app.route('/search_courses')
+@login_required
+def search_courses():
+    form = CourseSearchForm(formdata=request.args)
+    #uses formdata = request.args because its GET request
+    courses = []
+    if 'searched' in request.args and form.validate():
+        #validate() is used because this is a GET request
+        search_columns = {
+            'city':Course.city,
+            'state': Course.state_province,
+            'country': Course.country
+        }
+        #needed because SQLAlchemy does not recognize strings, but needs specific columns
+        column = search_columns[form.category.data]
+        query = sa.select(Course).where(column.ilike(f%{form.searched.data}))
+        courses = db.session.scalars(query).all()
+    return render_template('courses.html', form=form, courses=courses)
+
+

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 #imports base class for forms
-from wtforms import StringField, DateField, PasswordField, BooleanField, SubmitField, IntegerField, FloatField
+from wtforms import StringField, DateField, PasswordField, BooleanField, SubmitField, IntegerField, FloatField, SelectField
 #imports the fields you want to use for the forms you are building
 from wtforms.validators import DataRequired, ValidationError, Email, EqualTo, InputRequired, NumberRange
 import sqlalchemy as sa
@@ -68,4 +68,11 @@ class AddCourseForm(FlaskForm):
     holes = IntegerField("Number of Holes", validators=[InputRequired(), NumberRange(min=1, max =18)])
     green_fee = FloatField("Green Fee", validators=[InputRequired(), NumberRange(min=0)])
     submit = SubmitField('Add Course')
+
+class CourseSearchForm(FlaskForm):
+    searched = StringField("Find", validators=[DataRequired()])
+    category = SelectField('Category', choices =[
+        'city', 'state', 'country'
+    ])
+    submitField = SubmitField('Search')
 

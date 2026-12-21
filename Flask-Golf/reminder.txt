@@ -2,4 +2,8 @@
 Added code for edit_profile in routes and forms. 
 -This works in bringing the pages up and filling the information
 -Have not tested actually editting the profile
-Added code in forms for adding course, have not created HTML or route yet
+
+12/21/26(8am)
+-added form and route for search courses
+-learned about GET requests and querying all results 
+*Needs to add HTML for when courses are generated 
